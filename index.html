@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<title>Flygplans Range Simulation</title>
+<style>
+    body {
+        background: #111;
+        margin: 0;
+        overflow: hidden;
+    }
+    canvas {
+        display: block;
+        margin: auto;
+        background: #1c1c1c;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Flygplan
+let plane = {
+    x: -50,
+    y: canvas.height / 2,
+    speed: 2,
+    size: 20,
+    blink: false,
+    visible: true
+};
+
+// Range-zon
+const range = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    r: 150
+};
+
+function distance(a, b) {
+    return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+}
+
+function update() {
+    plane.x += plane.speed;
+
+    if (plane.x > canvas.width + 50) {
+        plane.x = -50;
+    }
+
+    const d = distance(plane, range);
+
+    if (d < range.r) {
+        plane.blink = true;
+    } else {
+        plane.blink = false;
+        plane.visible = true;
+    }
+
+    if (plane.blink) {
+        plane.visible = !plane.visible;
+    }
+}
+
+function drawPlane() {
+    if (!plane.visible) return;
+
+    ctx.fillStyle = "cyan";
+    ctx.beginPath();
+    ctx.moveTo(plane.x, plane.y);
+    ctx.lineTo(plane.x - plane.size, plane.y - 10);
+    ctx.lineTo(plane.x - plane.size, plane.y + 10);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawRange() {
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(range.x, range.y, range.r, 0, Math.PI * 2);
+    ctx.stroke();
+}
+
+function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    update();
+    drawRange();
+    drawPlane();
+
+    requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
